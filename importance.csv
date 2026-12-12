@@ -1,0 +1,16 @@
+sample,omitted,brier,increase_pct
+all,none,0.090882,0.000000
+all,people,0.093933,3.357674
+all,men,0.106457,17.138187
+all,sidewalk,0.090359,-0.575214
+all,lamp,0.090955,0.080346
+exclude_cluster,none,0.090243,0.000000
+exclude_cluster,people,0.092777,2.808319
+exclude_cluster,men,0.097403,7.934553
+exclude_cluster,sidewalk,0.089372,-0.964152
+exclude_cluster,lamp,0.090129,-0.125301
+road_visible,none,0.091738,0.000000
+road_visible,people,0.094484,2.992759
+road_visible,men,0.100556,9.611645
+road_visible,sidewalk,0.091180,-0.608637
+road_visible,lamp,0.091603,-0.146717

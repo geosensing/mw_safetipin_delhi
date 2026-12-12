@@ -119,3 +119,22 @@ The nine 2017 frames share almost identical coordinates and account for
 The road check separately requires a positive road pixel count.
 These comparisons describe co-detection. More people create more chances
 to see a woman even at a fixed female share.
+
+### Which predictors help?
+
+Run `python3 interpret.py` on the same inputs. [Importance](importance.csv)
+reports the percentage change in held-out Brier error after dropping each
+predictor and refitting on the same splits. This measures information added
+beyond the other three predictors. Correlated features can substitute for
+one another.
+
+[Composition](composition.csv) groups frames by the separate detector's
+count of people including riders. Presence averages over photos. Female
+share pools only Muse-classified pedestrians. For a descriptive benchmark,
+keep the number n of classified pedestrians in each frame and give each an
+independent chance p of being female, using the sample's pooled share.
+Average 1 − (1 − p)ⁿ over photos in each group. This uses observed counts
+and is not a predictive validation. Group travel and classification errors
+can violate independence. After excluding the nine clustered frames,
+p = 48/329. Among frames with eight or more people the benchmark gives
+29.2% presence and the observed rate is 23/75 (30.7%).
