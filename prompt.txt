@@ -1,0 +1,19 @@
+Rate only what is visible in this street photograph. Ignore people and their
+characteristics. Do not infer safety, location, time, or neighborhood wealth.
+For each field return yes, no, or unclear and a short visual reason. Give
+the position in the frame for positive evidence. Use no only when the relevant
+area is clear and the feature is absent. Use unclear for occlusion, poor
+resolution, glare, or an unsuitable view.
+
+streetlamp — a fixed outdoor lighting fixture aimed at the street or footpath.
+A pole alone is insufficient.
+lamp_lit — a visible streetlamp emitting light in a nighttime scene. Use
+unclear in daylight or if the lamp itself is out of frame. Headlights and
+shop signs do not qualify. A lit lamp does not establish adequate illumination.
+litter — discarded human-made items on the road, gutter, shoulder or footpath.
+Exclude merchandise, leaves and waste inside containers.
+sidewalk — a distinct walking surface alongside the road, separated by
+a curb, barrier, or change of surface. Exclude unmarked road shoulders.
+
+Return one JSON object keyed by these four fields. Each value must be an
+object with keys "rating" and "reason".
