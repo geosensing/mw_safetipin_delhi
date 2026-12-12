@@ -83,3 +83,39 @@ remained stable. The original paired photographs still need visual review.
   with zero detected road. Later litter and lamps in operation can be tested
   as exploratory predictors, never as observations of historical conditions.
   Later imagery supports retrospective associations only.
+
+## Pilot using photo labels
+
+Run `python3 predict.py` with pandas, NumPy, SciPy and scikit-learn in
+addition to the archive dependencies above. The script needs the local
+sibling file `../mw_crowdphotos/outputs/coded_photo_place_metadata.csv`
+and the pinned places365.parquet. It prints raw rates and writes
+[prediction.csv](prediction.csv). These are selected New Delhi photos
+from 2015–21 with at least one person or rider detected by Mask2Former.
+No Safetipin labels enter this exercise.
+
+The outcome is whether Muse counted at least one woman or girl walking
+or standing. Zero includes unclear sightings. P counts people including
+riders from Mask2Former. M counts male pedestrians from Muse. Using a
+separate detector for P avoids constructing the total from the outcome.
+M and the outcome still share a classifier and visibility problems.
+
+The fitted log odds are −4.926 + 1.123 ln(1 + P) + 1.236 ln(1 + M).
+Convert log odds z to probability with 1 / (1 + exp(−z)).
+Coefficients come from fitting all 299 photos with L2-regularized
+logistic regression (C = 1). Only one scene was labeled market.
+The extended model adds indicators for any sidewalk or streetlight pixels.
+
+For prediction, hold out each 300 m square in UTM zone 43N. Remove training
+photos within 100 m of any held-out photo or sharing a mapped road ID.
+Missing road IDs receive only the geographic exclusion. Average squared
+probability errors across photos (Brier score, lower is better). The base
+prediction is the remaining training fraction in each split. Pooled AUC
+compares rankings across splits, so differences in training fractions can
+distort it, especially for the base model. Use Brier for comparisons.
+
+The nine 2017 frames share almost identical coordinates and account for
+90 of 138 female pedestrian sightings. The exclusion check drops all nine.
+The road check separately requires a positive road pixel count.
+These comparisons describe co-detection. More people create more chances
+to see a woman even at a fixed female share.
