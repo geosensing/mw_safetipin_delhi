@@ -3,7 +3,7 @@ import unittest
 import numpy as np
 import pandas as pd
 
-from predict import folds
+from predict import spatial_folds
 
 
 class SplitTest(unittest.TestCase):
@@ -15,7 +15,7 @@ class SplitTest(unittest.TestCase):
                 osmid=["[1, 2]", None, "2", "3"],
             )
         )
-        splits = list(folds(data))
+        splits = list(spatial_folds(data))
         self.assertEqual(sorted(np.concatenate([t for _, t in splits])), list(range(4)))
         train = next(train for train, test in splits if 0 in test)
         self.assertEqual(train.tolist(), [3])

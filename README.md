@@ -1,5 +1,33 @@
 # What predicts gender use on Delhi streets?
 
+In 299 selected New Delhi street photos, a vision model recorded a female
+pedestrian in 44. Removing the male pedestrian count increased prediction
+error on held-out streets by 17%. After excluding nine photos taken at
+nearly the same spot, the increase was 8%. Sidewalk and streetlight
+detections added little. [See the results](importance.csv).
+
+This pilot measures what models detect in photos. The planned Safetipin
+study will examine a different outcome, the gender-use rating at each visit.
+
+## Reproduce the photo analysis
+
+From this directory, run the following commands in a Python virtual
+environment. The model fits use [299 photo records](pilot.csv) and need
+no external data or API keys.
+
+```sh
+python3 -m pip install -r requirements.txt
+make check
+python3 predict.py
+python3 interpret.py
+```
+
+Each split column identifies rows used to fit the model, test it or skip
+because of geographic overlap. The separate archive checks below require
+the original Global Streetscapes metadata.
+
+## Planned audit study
+
 The unit is one Safetipin visit. The [restricted records](https://reproducibility.worldbank.org/catalog/565)
 cover 26,560 audits in Delhi NCR from November 2013 through January 2016.
 Ask for timestamps, point coordinates with their coordinate system, IDs,
@@ -86,11 +114,13 @@ remained stable. The original paired photographs still need visual review.
 
 ## Pilot using photo labels
 
-Run `python3 predict.py` with pandas, NumPy, SciPy and scikit-learn in
-addition to the archive dependencies above. The script needs the local
-sibling file `../mw_crowdphotos/outputs/coded_photo_place_metadata.csv`
-and the pinned places365.parquet. It prints raw rates and writes
-[prediction.csv](prediction.csv). These are selected New Delhi photos
+To rebuild pilot.csv from source, run
+`python3 -c 'from predict import prepare_data; prepare_data()'`.
+Only this step needs the local
+[companion study](https://github.com/geosensing/mw_crowdphotos) output
+`../mw_crowdphotos/outputs/coded_photo_place_metadata.csv` and the archive
+tables above plus places365.parquet. The public analysis starts with
+pilot.csv and writes [prediction.csv](prediction.csv). These are selected New Delhi photos
 from 2015–21 with at least one person or rider detected by Mask2Former.
 No Safetipin labels enter this exercise.
 

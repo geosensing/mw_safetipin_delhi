@@ -23,7 +23,7 @@ MODELS = {
 }
 
 
-def load_data():
+def prepare_data():
     raw = pd.read_csv(SOURCE).query("city_ascii == 'New Delhi'")
     photos = pd.DataFrame(enrich(DEFAULT))
     places = pq.read_table(
@@ -47,15 +47,57 @@ def load_data():
     )
     if len(data) != len(raw) or data[counts].isna().any().any():
         raise ValueError("Incomplete photo linkage or counts")
-    data["men"] = np.log1p(data.men_count)
-    data["people"] = np.log1p(data.person_count + data.rider_count)
+    data["market"] = data.place.eq("market")
+    data["road_visible"] = data.Road > 0
     data["sidewalk"] = data.Sidewalk > 0
     data["lamp"] = data["Street-Light"] > 0
+    # Preserve geographic exclusions without publishing camera coordinates.
+    splits = {}
+    for label, subset in samples(data):
+        for i, (train, test) in enumerate(spatial_folds(subset)):
+            role = np.full(len(data), "skip")
+            role[subset.index[train]] = "fit"
+            role[subset.index[test]] = "test"
+            splits[f"{label}_split_{i}"] = role
+    fields = [
+        "year",
+        "women_count",
+        "men_count",
+        "person_count",
+        "rider_count",
+        "road_visible",
+        "sidewalk",
+        "lamp",
+        "market",
+    ]
+    data[fields].join(pd.DataFrame(splits)).to_csv("pilot.csv", index=False)
+
+
+def load_data():
+    data = pd.read_csv("pilot.csv")
+    data["men"] = np.log1p(data.men_count)
+    data["people"] = np.log1p(data.person_count + data.rider_count)
     data["seen"] = (data.women_count > 0).astype(int)
     return data
 
 
-def folds(data):
+def samples(data):
+    yield "all", data
+    yield "exclude_cluster", data[data.year != 2017]
+    yield "road_visible", data[data.road_visible]
+
+
+def folds(data, label):
+    roles = data.filter(regex=f"^{label}_split_")
+    if not roles.eq("test").sum(axis=1).eq(1).all():
+        raise ValueError("Each frame needs one test split")
+    for column in roles:
+        test = np.flatnonzero(roles[column] == "test")
+        if len(test):
+            yield np.flatnonzero(roles[column] == "fit"), test
+
+
+def spatial_folds(data):
     x, y = Transformer.from_crs(4326, 32643, always_xy=True).transform(
         data.lon.to_numpy(), data.lat.to_numpy()
     )
@@ -72,7 +114,7 @@ def folds(data):
 
 def evaluate(data, label):
     y = data.seen.to_numpy()
-    splits = list(folds(data))
+    splits = list(folds(data, label))
     for name, fields in MODELS.items():
         x = data[fields].to_numpy(dtype=float)
         pred = np.full(len(y), np.nan)
@@ -101,13 +143,9 @@ def evaluate(data, label):
 
 if __name__ == "__main__":
     d = load_data()
-    print("market", d.place.eq("market").sum())
+    print("market", d.market.sum())
     results = []
-    for label, frame in [
-        ("all", d),
-        ("exclude_cluster", d[d.year != 2017]),
-        ("road_visible", d[d.Road > 0]),
-    ]:
+    for label, frame in samples(d):
         print(
             label,
             frame.groupby(

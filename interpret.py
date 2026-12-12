@@ -4,14 +4,14 @@ import numpy as np
 import pandas as pd
 from sklearn.linear_model import LogisticRegression
 
-from predict import MODELS, folds, load_data
+from predict import MODELS, folds, load_data, samples
 
 
-def importance(frame):
+def importance(frame, label):
     fields = MODELS["extended"]
     y = frame.seen.to_numpy()
     errors = {}
-    splits = list(folds(frame))
+    splits = list(folds(frame, label))
     for omit in ["none", *fields]:
         x = frame[[f for f in fields if f != omit]].to_numpy(dtype=float)
         predictions = np.full(len(frame), np.nan)
@@ -55,12 +55,13 @@ if __name__ == "__main__":
     data = load_data()
     for analysis in [importance, composition]:
         results = []
-        for sample, frame in [
-            ("all", data),
-            ("exclude_cluster", data[data.year != 2017]),
-            ("road_visible", data[data.Road > 0]),
-        ]:
-            results.extend(dict(sample=sample, **r) for r in analysis(frame))
+        for sample, frame in samples(data):
+            rows = (
+                importance(frame, sample)
+                if analysis is importance
+                else composition(frame)
+            )
+            results.extend(dict(sample=sample, **r) for r in rows)
         pd.DataFrame(results).to_csv(
             f"{analysis.__name__}.csv", index=False, float_format="%.6f"
         )
