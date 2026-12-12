@@ -33,8 +33,7 @@ with inventory.csv. Run `make check` for offline tests and lint.
    Contributor using the [blind prompt](prompt.txt), adapted from the
    streetsense litter rubric. Sample across sequences. Report disagreements,
    false positives, missed features and unclear rates separately by feature.
-   Use same-visit photos for litter and nighttime illumination. Treat later
-   images as a separate study of present-day conditions.
+   Use same-visit photos for litter and nighttime illumination. For sidewalks and lamp fixtures, extend coverage in stages as described below.
 3. Use crowd to separate empty streets from occupied ones. Predict the ordered
    gender-use rating on occupied streets, which can include children
    ([Table A3](https://documents1.worldbank.org/curated/en/723631626710146405/pdf/Safety-First-Perceived-Risk-of-Street-Harassment-and-Educational-Choices-of-Women.pdf#page=61)).
@@ -43,3 +42,44 @@ with inventory.csv. Run `make check` for offline tests and lint.
    error in rating steps. Exclude the composite safety score because it
    includes the outcome. If matches cover too few neighborhoods for this
    comparison, keep the images for measurement checks only.
+
+## How much can later photos tell us?
+
+Run `python3 revisits.py /path/to/parquet > revisits.csv` with PyProj and
+the same archive, including osm.parquet and segmentation.parquet.
+[Global Streetscapes](https://github.com/ualsg/global-streetscapes)
+provides model-labeled pixel counts. Road, Sidewalk and Street-Light in
+[the paired frames](revisits.csv) are percentages of the archive's labeled
+pixel total. Zero means no detection. The camera may have missed the feature.
+
+For each early frame, take the closest later frame within 25 meters
+(WGS84 geodesic distance), on the same OpenStreetMap way with headings
+within 30 degrees. These are proposed screening rules. A way is a mapped
+road segment. The archive assigns it by proximity, which can fail at
+intersections. Inspect the actual views before treating any pair as comparable.
+A later frame may match multiple early frames.
+
+Of 157 early frames, 10, 17 and 25 have later neighbors within 10, 25 and
+50 meters respectively. Each radius leaves seven matches after screening.
+All seven compare one September 2015 Mapillary sequence with December 2021
+KartaView photos on two ways. No road pixels were detected in any of the
+seven early frames. These pairs cannot establish that sidewalks changed or
+remained stable. The original paired photographs still need visual review.
+
+### Once the audits arrive
+
+- First use photos from the audit months. Record the date gap to each visit
+  even within that window. A 2015 image can be two years after a visit.
+- Add later photos through 2018, then through 2021, then newer imagery if
+  available. Retain the closest-in-time usable photo per visit among
+  same-street candidates, breaking ties by distance. Keep the original
+  match when extending coverage. Report added visits and neighborhoods.
+- Separately replace early photos with later ones where both exist. Compare
+  ratings and prediction errors on the same visits with fixed neighborhood
+  splits. This separates changes in measurement from changes in who enters
+  the sample. Report by time gap and provider. If there is no usable overlap,
+  label the expanded analysis as conditional on stability.
+- Record unobservable features as unknown. Compare results excluding frames
+  with zero detected road. Later litter and lamps in operation can be tested
+  as exploratory predictors, never as observations of historical conditions.
+  Later imagery supports retrospective associations only.
